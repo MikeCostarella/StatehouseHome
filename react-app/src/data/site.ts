@@ -40,9 +40,7 @@ export const HERO = {
 
 /** The one-minute video under the hero. The files are public/statehouse-ad.mp4 and its poster. */
 export const VIDEO = {
-  eyebrow: "Watch",
   heading: "Statehouse in one minute",
-  lede: "What the project is, what it covers, and who it is for.",
   transcript: [
     "Hi. I'm with Costarella Innovations, and I have sixty seconds to save you an afternoon.",
     "Ohio already publishes the answers. They are just scattered across dozens of portals and PDFs that were never built for your phone.",

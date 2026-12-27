@@ -1,6 +1,5 @@
 import Header from "./components/Header";
 import Hero from "./components/Hero";
-import Video from "./components/Video";
 import Goals from "./components/Goals";
 import Apps from "./components/Apps";
 import Audience from "./components/Audience";
@@ -20,7 +19,6 @@ export default function App() {
       <Header />
       <main id="main">
         <Hero />
-        <Video />
         <Goals />
         <Apps />
         <Audience />
