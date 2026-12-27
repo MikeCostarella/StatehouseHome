@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ORG } from "../data/site";
 
 const NAV = [
+  { label: "Video", href: "#video" },
   { label: "Goals", href: "#goals" },
   { label: "What we build", href: "#apps" },
   { label: "Who it's for", href: "#audience" },

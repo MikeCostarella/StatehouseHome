@@ -38,6 +38,22 @@ export const HERO = {
   secondaryCta: { label: "Talk to us", href: "#contact" },
 };
 
+/** The one-minute video under the hero. The files are public/statehouse-ad.mp4 and its poster. */
+export const VIDEO = {
+  eyebrow: "Watch",
+  heading: "Statehouse in one minute",
+  lede: "What the project is, what it covers, and who it is for.",
+  transcript: [
+    "Hi. I'm with Costarella Innovations, and I have sixty seconds to save you an afternoon.",
+    "Ohio already publishes the answers. They are just scattered across dozens of portals and PDFs that were never built for your phone.",
+    "Statehouse fixes that. We take the official record, from the auditor, the board of elections, the state agency, and turn it into a fast, free map you can use with one thumb.",
+    "More than three hundred apps. All eighty-eight Ohio counties. Parcels, voters and elections, hospitals, schools, liquor permits, libraries, courts.",
+    "No account. No ads. Just the public's records, working for the public.",
+    "And if you run a county office, a fire department or a utility, and your data deserves a better front door, we build that too. Tell us the county and the question.",
+    "Statehouse, from Costarella Innovations. Pick your county and see what is already there.",
+  ],
+};
+
 export const STATS: { value: string; label: string }[] = [
   { value: "88", label: "Ohio counties in scope" },
   { value: "300+", label: "Applications published" },
