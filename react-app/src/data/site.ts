@@ -14,6 +14,12 @@ export const ORG = {
   github: "https://github.com/MikeCostarella",
 };
 
+/** The person behind the contact form. Shown beside it with the photo in src/assets. */
+export const OWNER = {
+  name: "Mike Costarella",
+  title: "Owner and Chief Product Architect",
+};
+
 export const HERO = {
   eyebrow: "Public records · 88 Ohio counties",
   heading: "County records belong to the public. We make them usable.",

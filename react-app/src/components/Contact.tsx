@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import Section from "./Section";
-import { CONTACT, CONTACT_EMAIL, ORG } from "../data/site";
+import { CONTACT, CONTACT_EMAIL, ORG, OWNER } from "../data/site";
+import ownerPhoto from "../assets/mike-costarella.jpg";
 
 type Fields = {
   name: string;
@@ -305,6 +306,21 @@ export default function Contact() {
         </form>
 
         <aside className="h-fit rounded-lg border border-steel-500/60 bg-white/[0.03] p-6">
+          <div className="flex items-center gap-4">
+            <img
+              src={ownerPhoto}
+              alt={`${OWNER.name}, ${OWNER.title}, ${ORG.company}`}
+              width={80}
+              height={80}
+              className="h-20 w-20 shrink-0 rounded-full border border-steel-500/60 object-cover"
+            />
+            <div>
+              <p className="font-semibold text-ink">{OWNER.name}</p>
+              <p className="text-sm leading-snug text-ink-muted">{OWNER.title}</p>
+              <p className="text-sm leading-snug text-ink-muted">{ORG.company}</p>
+            </div>
+          </div>
+          <hr className="my-6 border-steel-500/60" />
           <h3 className="text-lg font-semibold text-ink">Prefer plain email?</h3>
           {/* target=_blank for the same reason openMail() exists: with a web
               mail handler registered, a bare mailto: anchor navigates this
