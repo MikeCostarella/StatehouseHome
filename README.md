@@ -56,7 +56,7 @@ Two things worth knowing:
   `mailto:` lands. It is currently `costarellainnovationsllc@gmail.com`.
   Changing that one constant redirects the form, the sidebar link, and the
   footer link together.
-- **The `STATS` tiles are hand-maintained.** "200+ applications published" tracks
+- **The `STATS` tiles are hand-maintained.** "300+ applications published" tracks
   the fleet manifest; update it when the count moves meaningfully.
 
 ## The contact form

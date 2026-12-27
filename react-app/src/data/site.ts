@@ -25,7 +25,7 @@ export const HERO = {
     "mobile-friendly maps and directories — one app per county, per subject. It started " +
     "with a public records request in Girard: water service accounts and registered rental " +
     "locations, mapped. The Trumbull County Combined Health District saw the work and " +
-    "commissioned the next one. The infrastructure built for those now runs more than 200 " +
+    "commissioned the next one. The infrastructure built for those now runs more than 300 " +
     "applications across all 88 counties.",
   primaryCta: { label: "Explore the county map", href: ORG.countyHub },
   secondaryCta: { label: "Talk to us", href: "#contact" },
@@ -33,7 +33,7 @@ export const HERO = {
 
 export const STATS: { value: string; label: string }[] = [
   { value: "88", label: "Ohio counties in scope" },
-  { value: "200+", label: "Applications published" },
+  { value: "300+", label: "Applications published" },
   { value: "100%", label: "Free to read, no account" },
   { value: "0", label: "Trackers or ads" },
 ];
@@ -80,6 +80,12 @@ export const APPS: { name: string; body: string }[] = [
       "county auditor's own published data.",
   },
   {
+    name: "Voters & elections",
+    body:
+      "Each county's registration roll and voting history from the Secretary of State's " +
+      "public voter files, plus what is on the ballot and how the count came in.",
+  },
+  {
     name: "Information directories",
     body:
       "A curated, filterable index of the meaningful links in a county — government, " +
@@ -98,10 +104,23 @@ export const APPS: { name: string; body: string }[] = [
       "layers that first responders and utility crews actually ask for.",
   },
   {
+    name: "Health care",
+    body:
+      "Every Ohio hospital with its beds and the insurers it accepts, ambulance services, " +
+      "and the health insurers doing business in each county.",
+  },
+  {
+    name: "Licenses & permits",
+    body:
+      "Liquor permits, cannabis licenses and the state's own vendors, mapped from the " +
+      "records of the agencies that issue and pay them.",
+  },
+  {
     name: "Statewide topics",
     body:
-      "Cross-county datasets published once for all of Ohio: libraries, public water " +
-      "systems, learning institutions, data centers and income tax rates.",
+      "Cross-county datasets published once for all of Ohio: schools and school districts, " +
+      "colleges and majors, libraries, courts, property and income tax rates, population, " +
+      "farmland, public water systems and more.",
   },
   {
     name: "Custom builds",
