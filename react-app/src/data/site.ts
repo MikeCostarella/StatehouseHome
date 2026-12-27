@@ -28,6 +28,7 @@ export const HERO = {
     "commissioned the next one. The infrastructure built for those now runs more than 300 " +
     "applications across all 88 counties.",
   primaryCta: { label: "Explore the county map", href: ORG.countyHub },
+  dashboardCta: { label: "Explore the statewide dashboard", href: ORG.countyHub + "?view=dashboard" },
   secondaryCta: { label: "Talk to us", href: "#contact" },
 };
 
@@ -35,7 +36,7 @@ export const STATS: { value: string; label: string }[] = [
   { value: "88", label: "Ohio counties in scope" },
   { value: "300+", label: "Applications published" },
   { value: "100%", label: "Free to read, no account" },
-  { value: "0", label: "Trackers or ads" },
+  { value: "0", label: "Ads" },
 ];
 
 export const GOALS: { title: string; body: string }[] = [
@@ -57,8 +58,8 @@ export const GOALS: { title: string; body: string }[] = [
     title: "Keep the record free",
     body:
       "Looking is free, and stays free. Every app that publishes a county's own public " +
-      "record is free to use — no advertising, no trackers, no reselling the public's data " +
-      "back to the public. What carries a price is work the app does for you: sending a " +
+      "record is free to use — no advertising, no reselling the public's data back to the " +
+      "public. The only thing we count is how many times each app is opened. What carries a price is work the app does for you: sending a " +
       "notice to your customers, keeping a dataset current, a private deployment on your " +
       "own servers, the heavy transformation it sometimes takes to make a record usable at " +
       "all. That is how this started, and it is what pays for everything given away since.",

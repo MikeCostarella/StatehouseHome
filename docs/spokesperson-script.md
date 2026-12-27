@@ -30,7 +30,8 @@ infrastructure runs more than three hundred applications across all eighty-eight
 Ohio counties: parcels, voters and elections, hospitals, schools, liquor permits,
 libraries, courts, and more.
 
-Looking is free, and it stays free. No account. No advertising. No trackers.
+Looking is free, and it stays free. No account. No advertising. The
+only thing we count is how many times each app is opened.
 We do not sell the public's data back to the public. What we charge for is work
 done on your behalf: a private deployment, a dataset kept current, or a feature
 that notifies or acts instead of just displaying.
@@ -52,12 +53,12 @@ voters, hospitals, schools, tax rates — but it is scattered across portals and
 PDFs that barely work on a phone. Statehouse, from Costarella Innovations,
 gathers those records from their official sources and publishes them as fast,
 free maps and directories: more than three hundred apps across all eighty-eight
-Ohio counties. No account, no ads, no trackers. Pick your county and see what
+Ohio counties. No account, no ads. Pick your county and see what
 is there. Statehouse — Ohio's public records, made usable.
 
 ## On-screen text / lower thirds
 
 - Statehouse — Ohio county public records, made usable.
-- 88 counties · 300+ applications · free to read, no account · 0 trackers or ads
+- 88 counties · 300+ applications · free to read, no account · 0 ads
 - mikecostarella.github.io/StatehouseHome
 - mikecostarella.github.io/OhioCounties

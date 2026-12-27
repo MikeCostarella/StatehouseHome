@@ -29,6 +29,14 @@ export default function Hero() {
             {HERO.primaryCta.label}
           </a>
           <a
+            href={HERO.dashboardCta.href}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center justify-center rounded-md bg-steel-700 px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-steel-600"
+          >
+            {HERO.dashboardCta.label}
+          </a>
+          <a
             href={HERO.secondaryCta.href}
             className="inline-flex items-center justify-center rounded-md border border-steel-500 px-6 py-3 text-base font-semibold text-ink transition-colors hover:border-cyan-accent hover:text-cyan-accent"
           >
