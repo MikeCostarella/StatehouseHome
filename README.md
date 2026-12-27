@@ -63,9 +63,16 @@ Two things worth knowing:
 
 No backend, no third-party form handler. The form validates client-side, then
 composes a `mailto:` link with the message plus the sender's details in the body
-and hands off to the visitor's own mail client. Nothing about a visitor leaves
-the page until they press send themselves — which is also why there is no
-tracking or analytics anywhere on this site.
+and hands off to the visitor's own mail client. Nothing a visitor types leaves
+the page until they press send themselves.
+
+## Visit count
+
+The page counts visits, and nothing else. `src/lib/count.ts` (ported from
+OhioPropertyTaxes) tells the fleet's GoatCounter site that the page was opened: a
+fixed name, `/StatehouseHome`, with no cookies and nothing from the address or
+the contact form. Video plays and form sends are not counted. It only runs on
+the live site, never in a local build.
 
 The trade-off is the usual one for `mailto:`: visitors on webmail without a
 registered mail handler will get nothing when they submit. The sidebar shows the
