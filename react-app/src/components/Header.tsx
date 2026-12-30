@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ORG } from "../data/site";
 import { VIEWS, type ViewId } from "../lib/view";
 import ViewLink from "./ViewLink";
+import CopyLink from "./CopyLink";
 
 type Props = { view: ViewId; onNavigate: (view: ViewId) => void };
 
@@ -49,13 +50,16 @@ export default function Header({ view, onNavigate }: Props) {
             <span className="hidden text-xs text-ink-faint sm:block">Ohio Counties</span>
           </span>
         </ViewLink>
-        <ViewLink
-          view="contact"
-          onNavigate={onNavigate}
-          className="hidden rounded-md bg-steel-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-steel-600 sm:block"
-        >
-          Get in touch
-        </ViewLink>
+        <div className="flex items-center gap-2 sm:gap-3">
+          <CopyLink />
+          <ViewLink
+            view="contact"
+            onNavigate={onNavigate}
+            className="hidden rounded-md bg-steel-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-steel-600 sm:block"
+          >
+            Get in touch
+          </ViewLink>
+        </div>
       </div>
 
       <nav aria-label="Sections" className="mx-auto max-w-6xl sm:px-3">

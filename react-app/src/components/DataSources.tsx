@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Section from "./Section";
 import { DATA_SOURCES } from "../data/site";
 import raw from "../data/dataLineage.json";
@@ -48,6 +48,18 @@ type Geo = { height: number; pubTop: Record<string, number>; appTop: Record<stri
 
 const GAP = 6;
 
+/** The clicked box rides in the address as &pick=app.hospitals, so Copy link carries it. */
+function pickFromLocation(): Active | null {
+  const raw = new URLSearchParams(window.location.search).get("pick") ?? "";
+  const dot = raw.indexOf(".");
+  const type = raw.slice(0, dot);
+  const id = raw.slice(dot + 1);
+  if (type === "pub" && PUB[id]) return { type, id };
+  if (type === "app" && APP[id]) return { type, id };
+  if (type === "ds" && DATA.datasets.some((d) => d.id === id)) return { type, id };
+  return null;
+}
+
 function curve(x1: number, y1: number, x2: number, y2: number) {
   const m = (x1 + x2) / 2;
   return `M${x1},${y1}C${m},${y1} ${m},${y2} ${x2},${y2}`;
@@ -70,7 +82,18 @@ function place(items: { id: string; want: number; h: number }[]) {
 export default function DataSources() {
   const [levels, setLevels] = useState(() => new Set(DATA.levels.map((l) => l.id)));
   const [hover, setHover] = useState<Active | null>(null);
-  const [pin, setPin] = useState<Active | null>(null);
+  const [pin, setPin] = useState<Active | null>(pickFromLocation);
+
+  // Keep the address in step with the clicked box, without adding a Back step for each click.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const want = pin ? `${pin.type}.${pin.id}` : null;
+    if ((q.get("pick") ?? null) === want) return;
+    if (want) q.set("pick", want);
+    else q.delete("pick");
+    const s = q.toString();
+    window.history.replaceState(null, "", window.location.pathname + (s ? `?${s}` : ""));
+  }, [pin]);
 
   const visible = useMemo(
     () => DATA.datasets.filter((d) => levels.has(PUB[d.publisher].level)),
