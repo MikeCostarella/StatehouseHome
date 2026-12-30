@@ -48,6 +48,33 @@ type Geo = { height: number; pubTop: Record<string, number>; appTop: Record<stri
 
 const GAP = 6;
 
+/** The ways the same content can be drawn. "list" is what a phone gets in place of flow, grid or wheel. */
+const DISPLAYS = [
+  { id: "flow", label: "Flow", wide: true, tip: "Three columns joined by lines: publisher, data set, app. Best for tracing one source through to the apps." },
+  { id: "list", label: "List", wide: false, tip: "Publisher by publisher. Tap one to see its data sets and the apps they feed." },
+  { id: "cards", label: "Cards", wide: null, tip: "One card per publisher, grouped by level of government, listing its data sets and the apps built on each. Best for reading or printing." },
+  { id: "grid", label: "Grid", wide: true, tip: "Publishers down the side, apps across the top, a mark where an app uses that publisher's data. The most compact view." },
+  { id: "wheel", label: "Wheel", wide: true, tip: "Statehouse in the middle, levels of government and publishers around it, data sets on the rim. Best as a picture of the whole." },
+] as const;
+type Display = (typeof DISPLAYS)[number]["id"];
+
+/** The display rides in the address as &show=cards (flow, the default, is left out). */
+function displayFromLocation(): Display {
+  const raw = new URLSearchParams(window.location.search).get("show");
+  return DISPLAYS.find((d) => d.id === raw)?.id ?? "flow";
+}
+
+/** Apps in the order of the data sets that feed them, so the grid reads roughly corner to corner. */
+const APP_ORDER: string[] = DATA.apps
+  .map((a) => {
+    const idx = DATA.datasets.flatMap((d, i) => (d.usedBy.includes(a.id) ? [i] : []));
+    return { id: a.id, at: idx.reduce((t, x) => t + x, 0) / Math.max(1, idx.length) };
+  })
+  .sort((a, b) => a.at - b.at)
+  .map((x) => x.id);
+
+const short = (text: string, max: number) => (text.length > max ? text.slice(0, max - 1).trimEnd() + "\u2026" : text);
+
 /** The clicked box rides in the address as &pick=app.hospitals, so Copy link carries it. */
 function pickFromLocation(): Active | null {
   const raw = new URLSearchParams(window.location.search).get("pick") ?? "";
@@ -83,17 +110,21 @@ export default function DataSources() {
   const [levels, setLevels] = useState(() => new Set(DATA.levels.map((l) => l.id)));
   const [hover, setHover] = useState<Active | null>(null);
   const [pin, setPin] = useState<Active | null>(pickFromLocation);
+  const [display, setDisplay] = useState<Display>(displayFromLocation);
+  // "list" only exists on a narrow screen; on a wide one it means the flow.
+  const wide = display === "list" ? "flow" : display;
 
-  // Keep the address in step with the clicked box, without adding a Back step for each click.
+  // Keep the address in step with the clicked box and the display, without adding a Back step each time.
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
-    const want = pin ? `${pin.type}.${pin.id}` : null;
-    if ((q.get("pick") ?? null) === want) return;
-    if (want) q.set("pick", want);
+    const before = q.toString();
+    if (pin) q.set("pick", `${pin.type}.${pin.id}`);
     else q.delete("pick");
+    if (display === "flow") q.delete("show");
+    else q.set("show", display);
     const s = q.toString();
-    window.history.replaceState(null, "", window.location.pathname + (s ? `?${s}` : ""));
-  }, [pin]);
+    if (s !== before) window.history.replaceState(null, "", window.location.pathname + (s ? `?${s}` : ""));
+  }, [pin, display]);
 
   const visible = useMemo(
     () => DATA.datasets.filter((d) => levels.has(PUB[d.publisher].level)),
@@ -212,22 +243,60 @@ export default function DataSources() {
         )}
       </div>
 
-      {/* Wide screens: the three-column flow. */}
-      <div className="hidden lg:block">
-        <p className="mt-4 min-h-[3rem] text-sm text-ink-muted" aria-live="polite">
-          <Detail active={active} lit={lit} />
-        </p>
-        {visible.length === 0 ? (
-          <p className="py-10 text-ink-muted">Every level is switched off. Turn one back on to see its sources.</p>
-        ) : (
-          <Board visible={visible} pubs={pubs} apps={apps} active={active} lit={lit} handlers={handlers} />
-        )}
+      <div className="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="How to draw the data sources">
+        <span className="mr-1 text-xs font-semibold uppercase tracking-[0.15em] text-ink-faint">Show as</span>
+        {DISPLAYS.map((d) => {
+          // Flow, Grid and Wheel need a wide screen; List is their stand-in on a narrow one.
+          const on = d.id === display || (d.id === "flow" && display === "list") || (d.id === "list" && wide !== "cards");
+          return (
+            <button
+              key={d.id}
+              type="button"
+              onClick={() => setDisplay(d.id)}
+              aria-pressed={on}
+              title={d.tip}
+              className={`rounded-md border px-3 py-1.5 text-sm transition-colors ${
+                d.wide === true ? "hidden lg:block" : d.wide === false ? "lg:hidden" : ""
+              } ${
+                on
+                  ? "border-cyan-accent bg-cyan-accent/15 font-semibold text-ink"
+                  : "border-steel-500 text-ink-muted hover:text-cyan-accent"
+              }`}
+            >
+              {d.label}
+            </button>
+          );
+        })}
       </div>
 
-      {/* Narrow screens: the same content as a list, publisher by publisher. */}
-      <div className="mt-6 lg:hidden">
-        <Stacked visible={visible} pubs={pubs} levels={levels} />
-      </div>
+      {visible.length === 0 ? (
+        <p className="py-10 text-ink-muted">Every level is switched off. Turn one back on to see its sources.</p>
+      ) : wide === "cards" ? (
+        <div className="mt-8">
+          <Cards visible={visible} pubs={pubs} levels={levels} />
+        </div>
+      ) : (
+        <>
+          {/* Wide screens: flow, grid or wheel. */}
+          <div className="hidden lg:block">
+            {wide !== "grid" && (
+              <p className="mt-4 min-h-[3rem] text-sm text-ink-muted" aria-live="polite">
+                <Detail active={active} lit={lit} />
+              </p>
+            )}
+            {wide === "flow" && (
+              <Board visible={visible} pubs={pubs} apps={apps} active={active} lit={lit} handlers={handlers} />
+            )}
+            {wide === "grid" && <Matrix visible={visible} pubs={pubs} apps={apps} />}
+            {wide === "wheel" && <Wheel visible={visible} pubs={pubs} active={active} lit={lit} handlers={handlers} />}
+          </div>
+
+          {/* Narrow screens: the same content as a list, publisher by publisher. */}
+          <div className="mt-6 lg:hidden">
+            <Stacked visible={visible} pubs={pubs} levels={levels} />
+          </div>
+        </>
+      )}
 
       <p className="mt-10 max-w-3xl text-sm leading-relaxed text-ink-faint">
         {DATA_SOURCES.note} Compiled {DATA.compiled}.
@@ -552,6 +621,241 @@ function Stacked({ visible, pubs, levels }: { visible: Dataset[]; pubs: Publishe
             </div>
           </div>
         ))}
+    </div>
+  );
+}
+
+/** An app's name as a small pill; a link when the app has its own address. */
+function AppChip({ id }: { id: string }) {
+  const a = APP[id];
+  const cls = "rounded-full border border-steel-500 px-2 py-0.5 text-xs text-cyan-accent";
+  return a.url ? (
+    <a
+      href={a.url}
+      target="_blank"
+      rel="noreferrer"
+      title={`Open ${a.label} in a new tab`}
+      className={`${cls} transition-colors hover:border-cyan-accent hover:text-white`}
+    >
+      {a.label}
+    </a>
+  ) : (
+    <span className={cls} title={`${a.label}: a family of apps built the same way`}>
+      {a.label}
+    </span>
+  );
+}
+
+/** Cards: one per publisher, grouped by level. Works at every width. */
+function Cards({ visible, pubs, levels }: { visible: Dataset[]; pubs: Publisher[]; levels: Set<string> }) {
+  return (
+    <div className="space-y-10">
+      {DATA.levels
+        .filter((l) => levels.has(l.id) && pubs.some((p) => p.level === l.id))
+        .map((l) => (
+          <div key={l.id}>
+            <h3 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.15em] text-ink-faint">
+              <span aria-hidden="true" className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: LEVEL_COLOR[l.id] }} />
+              {l.label}
+            </h3>
+            <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {pubs
+                .filter((p) => p.level === l.id)
+                .map((p) => (
+                  <article
+                    key={p.id}
+                    className="rounded-lg border border-t-4 border-steel-500/60 bg-navy-800 p-5"
+                    style={{ borderTopColor: LEVEL_COLOR[l.id] }}
+                  >
+                    <h4 className="font-semibold text-ink">{p.name}</h4>
+                    <ul className="mt-3 space-y-4">
+                      {visible
+                        .filter((d) => d.publisher === p.id)
+                        .map((d) => (
+                          <li key={d.id}>
+                            <p className="text-sm leading-snug text-ink">{d.name}</p>
+                            <p className="mt-0.5 text-xs text-ink-faint">{d.arrives}</p>
+                            <p className="mt-2 flex flex-wrap gap-1.5">
+                              {d.usedBy.map((k) => (
+                                <AppChip key={k} id={k} />
+                              ))}
+                            </p>
+                          </li>
+                        ))}
+                    </ul>
+                  </article>
+                ))}
+            </div>
+          </div>
+        ))}
+    </div>
+  );
+}
+
+/** Grid: publishers down the side, apps across the top, a mark where one feeds the other. */
+function Matrix({ visible, pubs, apps }: { visible: Dataset[]; pubs: Publisher[]; apps: AppNode[] }) {
+  const shown = new Set(apps.map((a) => a.id));
+  const cols = APP_ORDER.filter((id) => shown.has(id)).map((id) => APP[id]);
+  return (
+    <div className="mt-6">
+      <p className="text-sm text-ink-muted">
+        A mark means that publisher supplies at least one data set the app is built on. Hover a mark to see which.
+      </p>
+      <div className="mt-4 overflow-x-auto">
+        <table className="border-collapse text-xs">
+          <thead>
+            <tr>
+              <th className="sticky left-0 z-10 bg-navy-900 p-2 text-left align-bottom text-xs font-semibold uppercase tracking-[0.15em] text-ink-faint">
+                Publisher
+              </th>
+              {cols.map((a) => (
+                <th key={a.id} className="h-48 w-5 min-w-5 p-0 pb-2 align-bottom font-normal text-ink-muted" title={a.label}>
+                  <span className="inline-block rotate-180 whitespace-nowrap [writing-mode:vertical-rl]">
+                    {short(a.label, 30)}
+                  </span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {pubs.map((p, i) => {
+              const color = LEVEL_COLOR[p.level];
+              const sets = visible.filter((d) => d.publisher === p.id);
+              const newLevel = i > 0 && pubs[i - 1].level !== p.level;
+              return (
+                <tr
+                  key={p.id}
+                  className={`hover:bg-white/5 ${newLevel ? "border-t-2 border-steel-500" : "border-t border-steel-500/30"}`}
+                >
+                  <th
+                    scope="row"
+                    title={`${p.name}\n${LEVEL_LABEL[p.level]} publisher of ${plural(sets.length, "data set")} used by Statehouse.`}
+                    className="sticky left-0 z-10 max-w-[17rem] truncate bg-navy-900 py-1.5 pl-2 pr-3 text-left font-medium text-ink"
+                    style={{ borderLeft: `4px solid ${color}` }}
+                  >
+                    {p.name}
+                  </th>
+                  {cols.map((a) => {
+                    const hit = sets.filter((d) => d.usedBy.includes(a.id));
+                    return (
+                      <td
+                        key={a.id}
+                        className="p-0 text-center"
+                        title={hit.length ? `${p.name} feeds ${a.label}:\n${hit.map((d) => d.name).join("\n")}` : undefined}
+                      >
+                        {hit.length > 0 && (
+                          <span aria-label="uses this publisher" className="mx-auto block h-3 w-3 rounded-sm" style={{ backgroundColor: color }} />
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+/** Wheel: Statehouse in the middle, levels, then publishers, with their data sets on the rim. */
+function Wheel({
+  visible,
+  pubs,
+  active,
+  lit,
+  handlers,
+}: {
+  visible: Dataset[];
+  pubs: Publisher[];
+  active: Active | null;
+  lit: Lit;
+  handlers: NodeHandlers;
+}) {
+  const S = 1160;
+  const C = S / 2;
+  const n = visible.length;
+  const step = 360 / n;
+  const pt = (r: number, deg: number) => {
+    const t = (deg * Math.PI) / 180;
+    return `${(C + r * Math.cos(t)).toFixed(1)},${(C + r * Math.sin(t)).toFixed(1)}`;
+  };
+  /** A slice of a ring between two radii and two angles (degrees, clockwise from the top). */
+  const wedge = (r0: number, r1: number, a0: number, a1: number) => {
+    const big = a1 - a0 > 180 ? 1 : 0;
+    return `M${pt(r1, a0)}A${r1},${r1} 0 ${big} 1 ${pt(r1, a1)}L${pt(r0, a1)}A${r0},${r0} 0 ${big} 0 ${pt(r0, a0)}Z`;
+  };
+  /** Text running outward along a spoke; flipped on the left half so it is never upside down. */
+  const spoke = (deg: number, r: number) => {
+    const norm = ((deg % 360) + 360) % 360;
+    return norm > 90 && norm < 270
+      ? { x: C - r, y: C, transform: `rotate(${deg + 180} ${C} ${C})`, textAnchor: "end" as const }
+      : { x: C + r, y: C, transform: `rotate(${deg} ${C} ${C})`, textAnchor: "start" as const };
+  };
+  const span = (ids: number[]) => ({ a0: ids[0] * step - 90, a1: (ids[ids.length - 1] + 1) * step - 90 });
+  const dim = (on: boolean) => (active && !on ? 0.25 : 1);
+
+  return (
+    <div className="mx-auto max-w-[1040px]">
+      <svg viewBox={`0 0 ${S} ${S}`} role="group" aria-label="Wheel of publishers and their data sets" className="h-auto w-full">
+        {/* Levels of government: the inner ring. */}
+        {DATA.levels.map((l) => {
+          const ids = visible.flatMap((d, i) => (PUB[d.publisher].level === l.id ? [i] : []));
+          if (!ids.length) return null;
+          const { a0, a1 } = span(ids);
+          return (
+            <path key={l.id} d={wedge(98, 120, a0, a1)} fill={LEVEL_COLOR[l.id]} fillOpacity={0.75} stroke="#0d1e2d" strokeWidth={2}>
+              <title>{`${l.label}: ${plural(ids.length, "data set")}`}</title>
+            </path>
+          );
+        })}
+
+        {/* Publishers: one slice each, as wide as their data sets. */}
+        {pubs.map((p) => {
+          const ids = visible.flatMap((d, i) => (d.publisher === p.id ? [i] : []));
+          const { a0, a1 } = span(ids);
+          const color = LEVEL_COLOR[p.level];
+          const on = lit.pub.has(p.id);
+          return (
+            <g key={p.id} {...handlers("pub", p.id)} role="button" tabIndex={0} opacity={dim(on)} className="cursor-pointer">
+              <title>{`${p.name}\n${LEVEL_LABEL[p.level]} publisher of ${plural(ids.length, "data set")} used by Statehouse.\nClick to keep it lit; click again to release.`}</title>
+              <path d={wedge(124, 298, a0, a1)} fill={color} fillOpacity={on ? 0.32 : 0.1} stroke={color} strokeOpacity={0.55} />
+              <text {...spoke((a0 + a1) / 2, 132)} dominantBaseline="middle" fontSize={11.5} fontWeight={600} className="fill-ink">
+                {short(p.name, 28)}
+              </text>
+            </g>
+          );
+        })}
+
+        {/* Data sets: the rim. */}
+        {visible.map((d, i) => {
+          const deg = (i + 0.5) * step - 90;
+          const color = colorOf(d);
+          const on = lit.ds.has(d.id);
+          const [cx, cy] = pt(305, deg).split(",");
+          return (
+            <g key={d.id} {...handlers("ds", d.id)} role="button" tabIndex={0} opacity={dim(on)} className="cursor-pointer">
+              <title>{`${d.name}\nPublisher: ${PUB[d.publisher].name}\nHow it arrives: ${d.arrives}\nUsed by: ${d.usedBy.map((k) => APP[k].label).join(", ")}`}</title>
+              <circle cx={cx} cy={cy} r={on ? 5 : 3.5} fill={color} />
+              <text {...spoke(deg, 315)} dominantBaseline="middle" fontSize={11.5} className={on ? "fill-white" : "fill-ink-muted"}>
+                {short(d.name, 44)}
+              </text>
+            </g>
+          );
+        })}
+
+        <circle cx={C} cy={C} r={92} fill="#1a2a3a" stroke="#5bc4f5" strokeWidth={2} />
+        <text x={C} y={C - 8} textAnchor="middle" fontSize={22} fontWeight={700} className="fill-ink">
+          Statehouse
+        </text>
+        <text x={C} y={C + 16} textAnchor="middle" fontSize={12} className="fill-ink-muted">
+          {DATA.apps.length} apps and families
+        </text>
+      </svg>
+      <p className="mt-2 text-center text-sm text-ink-faint">
+        The wheel shows publishers and their data sets. Click one and the line above the wheel says how many apps it feeds.
+      </p>
     </div>
   );
 }
