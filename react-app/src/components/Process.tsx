@@ -5,6 +5,7 @@ export default function Process() {
   return (
     <Section
       id="process"
+      tint
       eyebrow="How it works"
       heading="From a conversation to a live site"
       lede="There is no procurement cycle here and no platform to buy into. The path from asking to a working, public application is short on purpose."

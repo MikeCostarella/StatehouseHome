@@ -169,7 +169,6 @@ export default function Contact() {
   return (
     <Section
       id="contact"
-      tint
       eyebrow="Contact"
       heading={CONTACT.heading}
       lede={CONTACT.body}

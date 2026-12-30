@@ -5,7 +5,6 @@ export default function Audience() {
   return (
     <Section
       id="audience"
-      tint
       eyebrow="Who it's for"
       heading="Built for the people who need the record"
       lede="The same underlying data answers very different questions depending on who is asking. Each app is designed around the question, not the file format."

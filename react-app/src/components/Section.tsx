@@ -14,7 +14,7 @@ type Props = {
 export default function Section({ id, eyebrow, heading, lede, children, tint }: Props) {
   return (
     <section id={id} className={tint ? "bg-navy-900" : "bg-navy-800"}>
-      <div className="mx-auto max-w-6xl px-6 py-20 sm:py-24">
+      <div className="mx-auto max-w-6xl px-6 py-12 sm:py-20">
         <div className="max-w-3xl">
           {eyebrow && (
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-cyan-accent">

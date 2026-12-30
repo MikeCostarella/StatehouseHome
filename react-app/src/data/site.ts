@@ -211,6 +211,20 @@ export const PROCESS: { step: string; title: string; body: string }[] = [
   },
 ];
 
+/** The "Where the data comes from" diagram. Its content is src/data/dataLineage.json (generated). */
+export const DATA_SOURCES = {
+  eyebrow: "Where the data comes from",
+  heading: "Every app traces back to an official source",
+  lede:
+    "Statehouse does not invent data. Each line below runs from the agency that publishes a " +
+    "data set, through the data set, to the apps built on it.",
+  hint: "Hover a box to trace its lines. Click it to keep them lit, and click an app to get its link.",
+  note:
+    "A family box (County Parcels, County Voters, the health access, hydrant and city water " +
+    "maps) stands for several apps built the same way. Statehouse is independent of the " +
+    "agencies named here; each one remains the authority for its own records.",
+};
+
 export const CONTACT = {
   heading: "Let's talk about your county",
   body:

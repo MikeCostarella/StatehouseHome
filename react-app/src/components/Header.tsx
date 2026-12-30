@@ -1,18 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ORG } from "../data/site";
+import { VIEWS, type ViewId } from "../lib/view";
+import ViewLink from "./ViewLink";
 
-const NAV = [
-  { label: "Video", href: "#video" },
-  { label: "Goals", href: "#goals" },
-  { label: "What we build", href: "#apps" },
-  { label: "Who it's for", href: "#audience" },
-  { label: "How it works", href: "#process" },
-  { label: "Contact", href: "#contact" },
-];
+type Props = { view: ViewId; onNavigate: (view: ViewId) => void };
 
-export default function Header() {
-  const [open, setOpen] = useState(false);
+/**
+ * Sticky header: the name on top, the tab bar beneath. On a phone the tab bar scrolls sideways
+ * and keeps the open tab in sight; each tab also ends with Previous / Next (see Pager).
+ */
+export default function Header({ view, onNavigate }: Props) {
   const [scrolled, setScrolled] = useState(false);
+  const strip = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -21,19 +20,27 @@ export default function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Bring the open tab to the middle of the strip when it would otherwise be off the edge.
+  useEffect(() => {
+    const box = strip.current;
+    const tab = box?.querySelector<HTMLElement>(`[data-view="${view}"]`);
+    if (!box || !tab) return;
+    box.scrollTo({ left: tab.offsetLeft - (box.clientWidth - tab.clientWidth) / 2 });
+  }, [view]);
+
   return (
     <header
       className={`sticky top-0 z-50 border-b transition-colors ${
         scrolled
           ? "border-steel-500/60 bg-navy-950/95 backdrop-blur"
-          : "border-transparent bg-navy-950/70 backdrop-blur"
+          : "border-steel-500/30 bg-navy-950/85 backdrop-blur"
       }`}
     >
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-        <a href="#top" className="flex items-center gap-3">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 pt-3 sm:pt-4">
+        <ViewLink view="home" onNavigate={onNavigate} className="flex items-center gap-3" title="Statehouse home">
           <span
             aria-hidden="true"
-            className="grid h-9 w-9 place-items-center rounded-md bg-steel-700 text-sm font-bold text-white"
+            className="grid h-8 w-8 place-items-center rounded-md bg-steel-700 text-sm font-bold text-white sm:h-9 sm:w-9"
           >
             SH
           </span>
@@ -41,59 +48,41 @@ export default function Header() {
             <span className="text-base font-bold text-ink">{ORG.name}</span>
             <span className="hidden text-xs text-ink-faint sm:block">Ohio Counties</span>
           </span>
-        </a>
-
-        <nav aria-label="Main" className="hidden items-center gap-7 lg:flex">
-          {NAV.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="text-sm text-ink-muted transition-colors hover:text-cyan-accent"
-            >
-              {item.label}
-            </a>
-          ))}
-          <a
-            href="#contact"
-            className="rounded-md bg-steel-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-steel-600"
-          >
-            Get in touch
-          </a>
-        </nav>
-
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          aria-expanded={open}
-          aria-controls="mobile-nav"
-          aria-label={open ? "Close menu" : "Open menu"}
-          className="rounded-md border border-steel-500 px-3 py-2 text-sm text-ink-muted lg:hidden"
+        </ViewLink>
+        <ViewLink
+          view="contact"
+          onNavigate={onNavigate}
+          className="hidden rounded-md bg-steel-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-steel-600 sm:block"
         >
-          {open ? "Close" : "Menu"}
-        </button>
+          Get in touch
+        </ViewLink>
       </div>
 
-      {open && (
-        <nav
-          id="mobile-nav"
-          aria-label="Main"
-          className="border-t border-steel-500/60 bg-navy-950 lg:hidden"
+      <nav aria-label="Sections" className="mx-auto max-w-6xl sm:px-3">
+        <div
+          ref={strip}
+          className="flex gap-1 overflow-x-auto px-3 pt-2 [scrollbar-width:none] sm:px-0 [&::-webkit-scrollbar]:hidden"
         >
-          <ul className="mx-auto max-w-6xl px-6 py-3">
-            {NAV.map((item) => (
-              <li key={item.href}>
-                <a
-                  href={item.href}
-                  onClick={() => setOpen(false)}
-                  className="block py-3 text-sm text-ink-muted transition-colors hover:text-cyan-accent"
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
+          {VIEWS.map((v) => {
+            const on = v.id === view;
+            return (
+              <ViewLink
+                key={v.id}
+                view={v.id}
+                onNavigate={onNavigate}
+                current={on}
+                className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm transition-colors ${
+                  on
+                    ? "border-cyan-accent font-semibold text-ink"
+                    : "border-transparent text-ink-muted hover:text-cyan-accent"
+                }`}
+              >
+                {v.label}
+              </ViewLink>
+            );
+          })}
+        </div>
+      </nav>
     </header>
   );
 }

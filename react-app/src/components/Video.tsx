@@ -6,7 +6,7 @@ const base = import.meta.env.BASE_URL;
 /** The one-minute video, shown in the hero beside the headline. */
 export default function Video() {
   return (
-    <div id="video" className="scroll-mt-24">
+    <div id="video" className="scroll-mt-32">
       <video
         controls
         preload="metadata"

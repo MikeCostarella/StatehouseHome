@@ -59,6 +59,24 @@ Two things worth knowing:
 - **The `STATS` tiles are hand-maintained.** "300+ applications published" tracks
   the fleet manifest; update it when the count moves meaningfully.
 
+## Tabs
+
+The page is split into tabs (Home, What we build, Data sources, Who it's for,
+How it works, Contact) so no tab is long. The list and the address of each tab
+are in `react-app/src/lib/view.ts`: a tab is `?view=<id>` on the same page
+(`?view=sources`, `?view=contact`), with no `#`, so any tab's link can be
+copied. Older `#contact`-style links still land on the right tab. On a phone
+the tab bar scrolls sideways, and every tab ends with Previous / Next.
+
+## The data sources diagram
+
+The "Where the data comes from" section (`components/DataSources.tsx`) draws
+publisher, data set and app from `react-app/src/data/dataLineage.json`. That
+file is generated: edit `C:\projects\Statehouse\data\data-lineage.json`, then
+run (PowerShell or cmd)
+`cd C:\projects\Statehouse; python scripts\sync-data-lineage.py --apply`.
+The section's heading and notes are `DATA_SOURCES` in `site.ts`.
+
 ## The contact form
 
 No backend, no third-party form handler. The form validates client-side, then
