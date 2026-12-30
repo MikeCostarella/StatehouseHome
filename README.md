@@ -68,6 +68,14 @@ are in `react-app/src/lib/view.ts`: a tab is `?view=<id>` on the same page
 copied. Older `#contact`-style links still land on the right tab. On a phone
 the tab bar scrolls sideways, and every tab ends with Previous / Next.
 
+## Main menu
+
+The hamburger at the left of the header is the fleet's accordion menu
+(`components/MainMenu.tsx`, ported from OhioFarmland): View (the tabs), Tools,
+My Ohio Pages and Links. The My Ohio Pages list follows
+`C:\projects\FleetStandards\templates\ohio-pages.json`; add a new statewide
+app there first, then here.
+
 ## The data sources diagram
 
 The "Where the data comes from" section (`components/DataSources.tsx`) draws

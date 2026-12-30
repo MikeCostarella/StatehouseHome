@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { ORG } from "../data/site";
 import { VIEWS, type ViewId } from "../lib/view";
 import ViewLink from "./ViewLink";
-import CopyLink from "./CopyLink";
+import CopyLink, { copyViewLink } from "./CopyLink";
+import MainMenu from "./MainMenu";
 
 type Props = { view: ViewId; onNavigate: (view: ViewId) => void };
 
 /**
- * Sticky header: the name on top, the tab bar beneath. On a phone the tab bar scrolls sideways
+ * Sticky header: the fleet's hamburger menu and the name on top, the tab bar beneath. On a phone the tab bar scrolls sideways
  * and keeps the open tab in sight; each tab also ends with Previous / Next (see Pager).
  */
 export default function Header({ view, onNavigate }: Props) {
@@ -38,6 +39,8 @@ export default function Header({ view, onNavigate }: Props) {
       }`}
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 pt-3 sm:pt-4">
+        <div className="flex items-center gap-3">
+        <MainMenu view={view} onNavigate={onNavigate} onCopyLink={() => void copyViewLink()} />
         <ViewLink view="home" onNavigate={onNavigate} className="flex items-center gap-3" title="Statehouse home">
           <span
             aria-hidden="true"
@@ -50,6 +53,7 @@ export default function Header({ view, onNavigate }: Props) {
             <span className="hidden text-xs text-ink-faint sm:block">Ohio Counties</span>
           </span>
         </ViewLink>
+        </div>
         <div className="flex items-center gap-2 sm:gap-3">
           <CopyLink />
           <ViewLink
