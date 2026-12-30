@@ -27,112 +27,134 @@
     {
       "id": "census",
       "name": "U.S. Census Bureau",
-      "level": "fed"
+      "level": "fed",
+      "url": "https://www.census.gov/"
     },
     {
       "id": "cms",
       "name": "Centers for Medicare & Medicaid Services",
-      "level": "fed"
+      "level": "fed",
+      "url": "https://www.cms.gov/"
     },
     {
       "id": "ed",
       "name": "U.S. Department of Education (NCES)",
-      "level": "fed"
+      "level": "fed",
+      "url": "https://nces.ed.gov/"
     },
     {
       "id": "epa",
       "name": "U.S. Environmental Protection Agency",
-      "level": "fed"
+      "level": "fed",
+      "url": "https://www.epa.gov/"
     },
     {
       "id": "usda",
       "name": "U.S. Department of Agriculture",
-      "level": "fed"
+      "level": "fed",
+      "url": "https://www.usda.gov/"
     },
     {
       "id": "cdc",
       "name": "Centers for Disease Control and Prevention",
-      "level": "fed"
+      "level": "fed",
+      "url": "https://www.cdc.gov/"
     },
     {
       "id": "bls",
       "name": "Bureau of Labor Statistics",
-      "level": "fed"
+      "level": "fed",
+      "url": "https://www.bls.gov/"
     },
     {
       "id": "imls",
       "name": "Institute of Museum and Library Services",
-      "level": "fed"
+      "level": "fed",
+      "url": "https://www.imls.gov/"
     },
     {
       "id": "sos",
       "name": "Ohio Secretary of State",
-      "level": "state"
+      "level": "state",
+      "url": "https://www.ohiosos.gov/"
     },
     {
       "id": "com",
       "name": "Ohio Department of Commerce",
-      "level": "state"
+      "level": "state",
+      "url": "https://com.ohio.gov/"
     },
     {
       "id": "odt",
       "name": "Ohio Department of Taxation",
-      "level": "state"
+      "level": "state",
+      "url": "https://tax.ohio.gov/"
     },
     {
       "id": "odrc",
       "name": "Ohio Dept. of Rehabilitation and Correction",
-      "level": "state"
+      "level": "state",
+      "url": "https://drc.ohio.gov/"
     },
     {
       "id": "odh",
       "name": "Ohio Department of Health",
-      "level": "state"
+      "level": "state",
+      "url": "https://odh.ohio.gov/"
     },
     {
       "id": "odi",
       "name": "Ohio Department of Insurance",
-      "level": "state"
+      "level": "state",
+      "url": "https://insurance.ohio.gov/"
     },
     {
       "id": "odm",
       "name": "Ohio Department of Medicaid",
-      "level": "state"
+      "level": "state",
+      "url": "https://medicaid.ohio.gov/"
     },
     {
       "id": "odew",
       "name": "Ohio Dept. of Education and Workforce",
-      "level": "state"
+      "level": "state",
+      "url": "https://education.ohio.gov/"
     },
     {
       "id": "oda",
       "name": "Ohio Department of Agriculture",
-      "level": "state"
+      "level": "state",
+      "url": "https://agri.ohio.gov/"
     },
     {
       "id": "vmlb",
       "name": "Ohio Veterinary Medical Licensing Board",
-      "level": "state"
+      "level": "state",
+      "url": "https://ovmlb.ohio.gov/"
     },
     {
       "id": "obm",
       "name": "Ohio Office of Budget and Management",
-      "level": "state"
+      "level": "state",
+      "url": "https://obm.ohio.gov/"
     },
     {
       "id": "das",
       "name": "Ohio Dept. of Administrative Services",
-      "level": "state"
+      "level": "state",
+      "url": "https://das.ohio.gov/"
     },
     {
       "id": "aos",
       "name": "Ohio Auditor of State",
-      "level": "state"
+      "level": "state",
+      "url": "https://ohioauditor.gov/"
     },
     {
       "id": "sco",
       "name": "Supreme Court of Ohio and Ohio Judicial Conference",
-      "level": "state"
+      "level": "state",
+      "url": "https://www.supremecourt.ohio.gov/"
     },
     {
       "id": "aud",
@@ -167,22 +189,26 @@
     {
       "id": "girard",
       "name": "City of Girard",
-      "level": "local"
+      "level": "local",
+      "url": "http://cityofgirard.org/"
     },
     {
       "id": "wrta",
       "name": "Western Reserve Transit Authority (WRTA)",
-      "level": "local"
+      "level": "local",
+      "url": "https://www.wrtaonline.com/"
     },
     {
       "id": "rita",
       "name": "RITA and CCA (municipal tax collectors)",
-      "level": "local"
+      "level": "local",
+      "url": "https://www.ritaohio.com/"
     },
     {
       "id": "osm",
       "name": "OpenStreetMap",
-      "level": "other"
+      "level": "other",
+      "url": "https://www.openstreetmap.org/"
     },
     {
       "id": "housing",
@@ -192,12 +218,14 @@
     {
       "id": "openstates",
       "name": "Open States and the @unitedstates project",
-      "level": "other"
+      "level": "other",
+      "url": "https://openstates.org/"
     },
     {
       "id": "young",
       "name": "Young Center, Elizabethtown College",
-      "level": "other"
+      "level": "other",
+      "url": "https://groups.etown.edu/amishstudies/"
     },
     {
       "id": "hosp",

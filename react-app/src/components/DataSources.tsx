@@ -12,7 +12,7 @@ import raw from "../data/dataLineage.json";
  */
 
 type Level = { id: string; label: string };
-type Publisher = { id: string; name: string; level: string };
+type Publisher = { id: string; name: string; level: string; url?: string };
 type Dataset = { id: string; publisher: string; name: string; arrives: string; usedBy: string[] };
 type AppNode = { id: string; label: string; url?: string };
 type Lineage = {
@@ -39,6 +39,26 @@ const PUB: Record<string, Publisher> = Object.fromEntries(DATA.publishers.map((p
 const APP: Record<string, AppNode> = Object.fromEntries(DATA.apps.map((a) => [a.id, a]));
 const LEVEL_LABEL: Record<string, string> = Object.fromEntries(DATA.levels.map((l) => [l.id, l.label]));
 const colorOf = (d: Dataset) => LEVEL_COLOR[PUB[d.publisher].level] ?? APP_COLOR;
+/** "https://www.census.gov/" -> "census.gov", for link text. */
+const host = (url: string) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+};
+const LINK = "font-semibold text-cyan-accent underline underline-offset-4 hover:text-white";
+
+/** A link to a publisher's own website, worded with its address; nothing when it has none. */
+function SiteLink({ pub }: { pub: Publisher }) {
+  if (!pub.url) return null;
+  return (
+    <a href={pub.url} target="_blank" rel="noreferrer" className={LINK} title={`Open ${pub.name}'s own website in a new tab`}>
+      {host(pub.url)} &#8599;
+    </a>
+  );
+}
+
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 type Active = { type: "pub" | "ds" | "app"; id: string };
@@ -330,7 +350,7 @@ function Detail({ active, lit }: { active: Active | null; lit: Lit }) {
     return (
       <>
         <strong className="text-ink">{PUB[active.id].name}</strong> supplies {plural(lit.ds.size, "data set")}{" "}
-        feeding {plural(lit.app.size, "app")}.
+        feeding {plural(lit.app.size, "app")}. <SiteLink pub={PUB[active.id]} />
       </>
     );
   }
@@ -339,7 +359,7 @@ function Detail({ active, lit }: { active: Active | null; lit: Lit }) {
   return (
     <>
       <strong className="text-ink">{d.name}</strong> from {PUB[d.publisher].name}. How it arrives: {d.arrives}.
-      Feeds {plural(lit.app.size, "app")}.
+      Feeds {plural(lit.app.size, "app")}. <SiteLink pub={PUB[d.publisher]} />
     </>
   );
 }
@@ -378,6 +398,49 @@ function Board({
   const pubEl = useRef<Record<string, HTMLButtonElement | null>>({});
   const appEl = useRef<Record<string, HTMLButtonElement | null>>({});
   const [geo, setGeo] = useState<Geo | null>(null);
+
+  // Hover card: opens beside a box after a short pause and stays while the pointer is on the
+  // box or on the card, so the links in it can be clicked.
+  const boardEl = useRef<HTMLDivElement>(null);
+  const timer = useRef<number | undefined>(undefined);
+  const [card, setCard] = useState<{ a: Active; top: number; left?: number; right?: number } | null>(null);
+  const openCard = (a: Active, el: HTMLElement) => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => {
+      const b = boardEl.current?.getBoundingClientRect();
+      if (!b) return;
+      const r = el.getBoundingClientRect();
+      // Beside the box, not under it, so the boxes below stay reachable.
+      setCard(a.type === "app" ? { a, top: r.top - b.top, right: b.right - r.left + 8 } : { a, top: r.top - b.top, left: r.right - b.left + 8 });
+    }, 280);
+  };
+  const closeCard = () => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setCard(null), 240);
+  };
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const node = (type: Active["type"], id: string) => {
+    const h = handlers(type, id);
+    return {
+      ...h,
+      onMouseEnter: (e: { currentTarget: HTMLElement }) => {
+        h.onMouseEnter();
+        openCard({ type, id }, e.currentTarget);
+      },
+      onMouseLeave: () => {
+        h.onMouseLeave();
+        closeCard();
+      },
+      onFocus: (e: { currentTarget: HTMLElement }) => {
+        h.onFocus();
+        openCard({ type, id }, e.currentTarget);
+      },
+      onBlur: () => {
+        h.onBlur();
+        closeCard();
+      },
+    };
+  };
 
   const measure = useCallback(() => {
     const pc = pubCol.current;
@@ -462,6 +525,7 @@ function Board({
         <p>Statehouse app</p>
       </div>
       <div
+        ref={boardEl}
         className="relative mt-3 grid grid-cols-[1fr_1.3fr_1fr] items-start gap-x-24"
         style={{ minHeight: geo?.height }}
       >
@@ -484,7 +548,6 @@ function Board({
         <div ref={pubCol} className="relative" style={{ height: geo?.height }}>
           {pubs.map((p) => {
             const color = LEVEL_COLOR[p.level];
-            const n = visible.filter((d) => d.publisher === p.id).length;
             const on = lit.pub.has(p.id);
             return (
               <button
@@ -493,8 +556,7 @@ function Board({
                 ref={(e) => {
                   pubEl.current[p.id] = e;
                 }}
-                {...handlers("pub", p.id)}
-                title={`${p.name}\n${LEVEL_LABEL[p.level]} publisher of ${plural(n, "data set")} used by Statehouse.\nClick to keep its data sets and apps lit; click again to release.`}
+                {...node("pub", p.id)}
                 className={`${NODE} absolute left-0 border-l-4 border-steel-500/60 font-semibold ${dim(on)}`}
                 style={{ top: geo?.pubTop[p.id] ?? 0, borderLeftColor: color, ...edge(on, color) }}
               >
@@ -518,8 +580,7 @@ function Board({
                 ref={(e) => {
                   dsEl.current[d.id] = e;
                 }}
-                {...handlers("ds", d.id)}
-                title={`${d.name}\nPublisher: ${p.name} (${LEVEL_LABEL[p.level]})\nHow it arrives: ${d.arrives}\nUsed by: ${d.usedBy.map((k) => APP[k].label).join(", ")}\nClick to keep this data set lit; click again to release.`}
+                {...node("ds", d.id)}
                 className={`${NODE} min-h-10 border-l-4 border-steel-500/60 ${newLevel ? "mt-4" : ""} ${dim(on)}`}
                 style={{ borderLeftColor: color, ...edge(on, color) }}
               >
@@ -531,7 +592,6 @@ function Board({
 
         <div ref={appCol} className="relative" style={{ height: geo?.height }}>
           {apps.map((a) => {
-            const n = visible.filter((d) => d.usedBy.includes(a.id)).length;
             const on = lit.app.has(a.id);
             return (
               <button
@@ -540,8 +600,7 @@ function Board({
                 ref={(e) => {
                   appEl.current[a.id] = e;
                 }}
-                {...handlers("app", a.id)}
-                title={`${a.label}\nBuilt on ${plural(n, "data set")}.\nClick to keep its sources lit${a.url ? ", then use the Open the app link above the diagram" : ""}; click again to release.`}
+                {...node("app", a.id)}
                 className={`${NODE} absolute left-0 border-r-4 border-steel-500/60 font-semibold ${dim(on)}`}
                 style={{ top: geo?.appTop[a.id] ?? 0, borderRightColor: APP_COLOR, ...edge(on, APP_COLOR) }}
               >
@@ -550,8 +609,110 @@ function Board({
             );
           })}
         </div>
+
+        {card && (
+          <div
+            role="tooltip"
+            className="absolute z-30 w-72 rounded-lg border border-steel-600 bg-navy-850 p-4 text-left text-sm leading-relaxed text-ink-muted shadow-xl"
+            style={{ top: card.top, left: card.left, right: card.right }}
+            onMouseEnter={() => {
+              window.clearTimeout(timer.current);
+              handlers(card.a.type, card.a.id).onMouseEnter();
+            }}
+            onMouseLeave={() => {
+              handlers(card.a.type, card.a.id).onMouseLeave();
+              closeCard();
+            }}
+          >
+            <HoverCard a={card.a} visible={visible} />
+          </div>
+        )}
       </div>
     </div>
+  );
+}
+
+/** What the hover card says about a publisher, a data set or an app, with links to each. */
+function HoverCard({ a, visible }: { a: Active; visible: Dataset[] }) {
+  const tip = <p className="mt-3 text-xs text-ink-faint">Click the box to keep its lines lit; click again to release.</p>;
+  if (a.type === "pub") {
+    const p = PUB[a.id];
+    const sets = visible.filter((d) => d.publisher === p.id);
+    const fed = new Set(sets.flatMap((d) => d.usedBy));
+    return (
+      <>
+        <p className="font-semibold text-ink">{p.name}</p>
+        <p className="text-xs text-ink-faint">{LEVEL_LABEL[p.level]}</p>
+        <p className="mt-2">
+          Supplies {plural(sets.length, "data set")} feeding {plural(fed.size, "app")}.
+        </p>
+        {p.url && (
+          <p className="mt-2">
+            Website: <SiteLink pub={p} />
+          </p>
+        )}
+        {tip}
+      </>
+    );
+  }
+  if (a.type === "ds") {
+    const d = DATA.datasets.find((x) => x.id === a.id);
+    if (!d) return null;
+    const p = PUB[d.publisher];
+    return (
+      <>
+        <p className="font-semibold text-ink">{d.name}</p>
+        <p className="mt-2">
+          Publisher: {p.name}
+          {p.url && (
+            <>
+              {" "}
+              (<SiteLink pub={p} />)
+            </>
+          )}
+        </p>
+        <p className="mt-1">How it arrives: {d.arrives}</p>
+        <p className="mt-2 text-xs uppercase tracking-[0.12em] text-ink-faint">Used by</p>
+        <p className="mt-1.5 flex flex-wrap gap-1.5">
+          {d.usedBy.map((k) => (
+            <AppChip key={k} id={k} />
+          ))}
+        </p>
+        {tip}
+      </>
+    );
+  }
+  const app = APP[a.id];
+  const sets = visible.filter((d) => d.usedBy.includes(app.id));
+  const pubs = [...new Set(sets.map((d) => d.publisher))].map((id) => PUB[id]);
+  return (
+    <>
+      <p className="font-semibold text-ink">{app.label}</p>
+      <p className="mt-2">
+        Built on {plural(sets.length, "data set")} from {plural(pubs.length, "publisher")}:
+      </p>
+      <ul className="mt-1.5 space-y-1">
+        {pubs.map((p) => (
+          <li key={p.id}>
+            {p.name}
+            {p.url && (
+              <>
+                {" "}
+                (<SiteLink pub={p} />)
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+      {app.url && (
+        <p className="mt-3">
+          <a href={app.url} target="_blank" rel="noreferrer" className={LINK}>
+            Open the app &#8599;
+          </a>
+        </p>
+      )}
+      {tip}
+    </>
   );
 }
 
@@ -584,7 +745,12 @@ function Stacked({ visible, pubs, levels }: { visible: Dataset[]; pubs: Publishe
                         {p.name}{" "}
                         <span className="font-normal text-ink-faint">· {plural(sets.length, "data set")}</span>
                       </summary>
-                      <ul className="space-y-4 border-t border-steel-500/60 px-4 py-4">
+                      {p.url && (
+                        <p className="border-t border-steel-500/60 px-4 pt-3 text-sm">
+                          Website: <SiteLink pub={p} />
+                        </p>
+                      )}
+                      <ul className={`space-y-4 px-4 py-4 ${p.url ? "" : "border-t border-steel-500/60"}`}>
                         {sets.map((d) => (
                           <li key={d.id}>
                             <p className="text-ink">{d.name}</p>
@@ -668,6 +834,11 @@ function Cards({ visible, pubs, levels }: { visible: Dataset[]; pubs: Publisher[
                     style={{ borderTopColor: LEVEL_COLOR[l.id] }}
                   >
                     <h4 className="font-semibold text-ink">{p.name}</h4>
+                    {p.url && (
+                      <p className="mt-1 text-sm">
+                        <SiteLink pub={p} />
+                      </p>
+                    )}
                     <ul className="mt-3 space-y-4">
                       {visible
                         .filter((d) => d.publisher === p.id)
