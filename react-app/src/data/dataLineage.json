@@ -494,6 +494,7 @@
       "usedBy": [
         "vehicleregistrations",
         "jurisdictions",
+        "townships",
         "counties"
       ]
     },
@@ -505,6 +506,7 @@
       "usedBy": [
         "vehicleregistrations",
         "jurisdictions",
+        "townships",
         "counties"
       ]
     },
