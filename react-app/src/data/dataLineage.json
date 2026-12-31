@@ -91,6 +91,12 @@
       "url": "https://tax.ohio.gov/"
     },
     {
+      "id": "bmv",
+      "name": "Ohio Bureau of Motor Vehicles",
+      "level": "state",
+      "url": "https://www.bmv.ohio.gov/"
+    },
+    {
       "id": "odrc",
       "name": "Ohio Dept. of Rehabilitation and Correction",
       "level": "state",
@@ -478,6 +484,24 @@
       "usedBy": [
         "incometaxes",
         "counties"
+      ]
+    },
+    {
+      "id": "bmv-taxing-district-code-book",
+      "publisher": "bmv",
+      "name": "Taxing District Code Book: district codes and local registration fees",
+      "arrives": "Public PDF",
+      "usedBy": [
+        "vehicleregistrations"
+      ]
+    },
+    {
+      "id": "bmv-detailed-statement-of-motor-vehicle-registrations",
+      "publisher": "bmv",
+      "name": "Detailed Statement of Motor Vehicle Registrations: vehicles by kind and tax collected",
+      "arrives": "Public PDFs, one set a year",
+      "usedBy": [
+        "vehicleregistrations"
       ]
     },
     {
@@ -1535,6 +1559,11 @@
       "id": "population",
       "label": "Ohio Population",
       "url": "https://mikecostarella.github.io/OhioPopulation/"
+    },
+    {
+      "id": "vehicleregistrations",
+      "label": "Ohio Vehicle Registrations",
+      "url": "https://mikecostarella.github.io/OhioVehicleRegistrations/"
     },
     {
       "id": "schools",
