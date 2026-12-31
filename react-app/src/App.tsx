@@ -6,6 +6,7 @@ import Apps from "./components/Apps";
 import DataSources from "./components/DataSources";
 import Audience from "./components/Audience";
 import Process from "./components/Process";
+import Ideas from "./components/Ideas";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
 import Pager from "./components/Pager";
@@ -82,6 +83,7 @@ export default function App() {
         {view === "sources" && <DataSources />}
         {view === "audience" && <Audience />}
         {view === "process" && <Process />}
+        {view === "ideas" && <Ideas />}
         {view === "contact" && <Contact />}
         <Pager view={view} onNavigate={go} />
       </main>

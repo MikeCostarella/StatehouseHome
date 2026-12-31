@@ -44,6 +44,7 @@ const VIEW_HINT: Record<ViewId, string> = {
   sources: "Where the data comes from: publisher, data set and app, as a flow, cards, a grid or a wheel",
   audience: "Who the apps are built for",
   process: "How a county's record goes from a conversation to a live site",
+  ideas: "Possible future work, posted for discussion: a linked map of each idea's hard parts",
   contact: "Send a note to the person behind Statehouse",
 };
 

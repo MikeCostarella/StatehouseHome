@@ -29,7 +29,7 @@ export default function CopyLink() {
   return (
     <button
       type="button"
-      title="Copy a link to the tab you are on, to send to someone. On the Data sources tab it also carries the box you have clicked, so whoever opens it sees the same lines lit."
+      title="Copy a link to the tab you are on, to send to someone. On the Data sources and Future ideas tabs it also carries the box you have clicked, so whoever opens it sees the same thing lit."
       aria-label="Copy a link to this tab"
       onClick={copy}
       className={`inline-flex flex-none items-center gap-1.5 whitespace-nowrap rounded-md border border-white/35 px-2 py-1.5 text-sm text-ink transition-colors hover:bg-white/10 sm:px-3 ${

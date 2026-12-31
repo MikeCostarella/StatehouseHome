@@ -11,6 +11,7 @@ export const VIEWS = [
   { id: "sources", label: "Data sources" },
   { id: "audience", label: "Who it's for" },
   { id: "process", label: "How it works" },
+  { id: "ideas", label: "Future ideas" },
   { id: "contact", label: "Contact" },
 ] as const;
 
@@ -27,6 +28,7 @@ export const ANCHORS: Record<string, Target> = {
   "data-sources": { view: "sources" },
   audience: { view: "audience" },
   process: { view: "process" },
+  ideas: { view: "ideas" },
   contact: { view: "contact" },
 };
 

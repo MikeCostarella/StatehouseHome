@@ -62,11 +62,21 @@ Two things worth knowing:
 ## Tabs
 
 The page is split into tabs (Home, What we build, Data sources, Who it's for,
-How it works, Contact) so no tab is long. The list and the address of each tab
+How it works, Future ideas, Contact) so no tab is long. The list and the address of each tab
 are in `react-app/src/lib/view.ts`: a tab is `?view=<id>` on the same page
 (`?view=sources`, `?view=contact`), with no `#`, so any tab's link can be
 copied. Older `#contact`-style links still land on the right tab. On a phone
 the tab bar scrolls sideways, and every tab ends with Previous / Next.
+
+## Future ideas
+
+The Future ideas tab (`?view=ideas`, `components/Ideas.tsx`) posts possible
+enhancements for discussion. Each idea is a linked map: rows of boxes, where
+hovering or clicking one lights the boxes linked to it and a panel explains each
+link (a bottom sheet on a phone). Content is `react-app/src/data/ideas.ts`: add
+an idea to `IDEAS` there. It is the public, shorter copy of the working write-up
+in `C:\projects\Statehouse\design\<idea id>.md`; change both together. The
+clicked box rides in the address as `&pick=<id>`, so Copy link carries it.
 
 ## Main menu
 
