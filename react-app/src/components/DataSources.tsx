@@ -14,7 +14,14 @@ import raw from "../data/dataLineage.json";
 type Level = { id: string; label: string };
 type Publisher = { id: string; name: string; level: string; url?: string };
 type Dataset = { id: string; publisher: string; name: string; arrives: string; usedBy: string[] };
-type AppNode = { id: string; label: string; url?: string };
+/** A family of apps has no address of its own: it lists its members, or names the page where one is picked. */
+type AppNode = {
+  id: string;
+  label: string;
+  url?: string;
+  members?: { label: string; url: string }[];
+  browseUrl?: string;
+};
 type Lineage = {
   compiled: string;
   levels: Level[];
@@ -57,6 +64,101 @@ function SiteLink({ pub }: { pub: Publisher }) {
       {host(pub.url)} &#8599;
     </a>
   );
+}
+
+/** "City water maps (Girard, Hubbard, McDonald, Niles)" -> "City water maps". */
+const familyName = (label: string) => label.replace(/\s*\(.*\)\s*$/, "");
+
+/** A family written in a line of text: its name, then a link per member (or one link to pick a county). */
+/** More members than this and a family is too long to write out in a line (Parcels and Voters have 88). */
+const FEW = 6;
+
+function FamilyInline({ app }: { app: AppNode }) {
+  if (app.members?.length && app.members.length <= FEW) {
+    return (
+      <>
+        {familyName(app.label)} (
+        {app.members.map((m, i) => (
+          <span key={m.url}>
+            {i > 0 && ", "}
+            <a href={m.url} target="_blank" rel="noreferrer" className="text-cyan-accent underline underline-offset-4" title={`Open the ${m.label} map in a new tab`}>
+              {m.label}
+            </a>
+          </span>
+        ))}
+        )
+      </>
+    );
+  }
+  if (app.browseUrl) {
+    return (
+      <a href={app.browseUrl} target="_blank" rel="noreferrer" className="text-cyan-accent underline underline-offset-4" title="Pick a county on the Ohio Counties map to open its app">
+        {app.label}
+      </a>
+    );
+  }
+  return <>{app.label}</>;
+}
+
+/** The ways out to an app: its own address, a link per member of a family, or the page to pick a county. */
+function AppLinks({ app, full }: { app: AppNode; full?: boolean }) {
+  if (app.url) {
+    return (
+      <a href={app.url} target="_blank" rel="noreferrer" className={LINK}>
+        Open the app &#8599;
+      </a>
+    );
+  }
+  if (app.members && app.members.length > FEW && full) {
+    // Every county, as a small scrolling grid: each name opens that county's own app.
+    return (
+      <>
+        <span className="block text-xs uppercase tracking-[0.12em] text-ink-faint">Open a county (scroll for all {app.members.length})</span>
+        <span className="mt-1.5 grid max-h-44 grid-cols-3 gap-x-2 gap-y-1 overflow-y-auto pr-1 text-xs">
+          {app.members.map((m) => (
+            <a
+              key={m.url}
+              href={m.url}
+              target="_blank"
+              rel="noreferrer"
+              className="truncate text-cyan-accent underline underline-offset-2 hover:text-white"
+              title={`Open the ${m.label} app in a new tab`}
+            >
+              {m.label.replace(/ County$/, "")}
+            </a>
+          ))}
+        </span>
+        {app.browseUrl && (
+          <a href={app.browseUrl} target="_blank" rel="noreferrer" className={`${LINK} mt-2 inline-block`} title="Opens the Ohio Counties map; click a county to reach its app">
+            Or pick it on the Ohio Counties map &#8599;
+          </a>
+        )}
+      </>
+    );
+  }
+  if (app.members?.length && app.members.length <= FEW) {
+    return (
+      <>
+        Open:{" "}
+        {app.members.map((m, i) => (
+          <span key={m.url}>
+            {i > 0 && " \u00b7 "}
+            <a href={m.url} target="_blank" rel="noreferrer" className={LINK} title={`Open the ${m.label} map in a new tab`}>
+              {m.label} &#8599;
+            </a>
+          </span>
+        ))}
+      </>
+    );
+  }
+  if (app.browseUrl) {
+    return (
+      <a href={app.browseUrl} target="_blank" rel="noreferrer" className={LINK} title="Opens the Ohio Counties map; click a county to reach its app">
+        Pick a county on the Ohio Counties map &#8599;
+      </a>
+    );
+  }
+  return null;
 }
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -333,16 +435,7 @@ function Detail({ active, lit }: { active: Active | null; lit: Lit }) {
       <>
         <strong className="text-ink">{a.label}</strong> is built on {plural(lit.ds.size, "data set")} from{" "}
         {plural(lit.pub.size, "publisher")}.{" "}
-        {a.url && (
-          <a
-            href={a.url}
-            target="_blank"
-            rel="noreferrer"
-            className="font-semibold text-cyan-accent underline underline-offset-4 hover:text-white"
-          >
-            Open the app
-          </a>
-        )}
+        <AppLinks app={a} />
       </>
     );
   }
@@ -704,13 +797,9 @@ function HoverCard({ a, visible }: { a: Active; visible: Dataset[] }) {
           </li>
         ))}
       </ul>
-      {app.url && (
-        <p className="mt-3">
-          <a href={app.url} target="_blank" rel="noreferrer" className={LINK}>
-            Open the app &#8599;
-          </a>
-        </p>
-      )}
+      <div className="mt-3">
+        <AppLinks app={app} full />
+      </div>
       {tip}
     </>
   );
@@ -772,7 +861,7 @@ function Stacked({ visible, pubs, levels }: { visible: Dataset[]; pubs: Publishe
                                         {a.label}
                                       </a>
                                     ) : (
-                                      a.label
+                                      <FamilyInline app={a} />
                                     )}
                                   </span>
                                 );
@@ -806,8 +895,8 @@ function AppChip({ id }: { id: string }) {
       {a.label}
     </a>
   ) : (
-    <span className={cls} title={`${a.label}: a family of apps built the same way`}>
-      {a.label}
+    <span className={`${cls.replace("rounded-full", "rounded-md")} text-ink-muted`} title={`${a.label}: a family of apps built the same way`}>
+      <FamilyInline app={a} />
     </span>
   );
 }

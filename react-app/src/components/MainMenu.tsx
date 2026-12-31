@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { hrefFor, VIEWS, type ViewId } from "../lib/view";
 
-const GITHUB_URL = "https://github.com/MikeCostarella";
+const GITHUB_REPO_URL = "https://github.com/MikeCostarella/StatehouseHome";
 const MY_WEBSITE_URL = "https://mikecostarella.github.io/MyWebSite/";
 const OHIO_COUNTIES_URL = "https://mikecostarella.github.io/OhioCounties/";
 
@@ -176,7 +176,8 @@ export default function MainMenu(p: Props) {
           </Section>
 
           <Section title="Links">
-            <Ext label="GitHub" url={GITHUB_URL} />
+            <Ext label="GitHub Actions" url={`${GITHUB_REPO_URL}/actions`} />
+            <Ext label="GitHub Repository" url={GITHUB_REPO_URL} />
             <Ext label="MyWebSite" url={MY_WEBSITE_URL} />
             <Ext label="Ohio Counties" url={OHIO_COUNTIES_URL} />
           </Section>
