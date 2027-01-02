@@ -169,6 +169,12 @@
       "url": "https://www.supremecourt.ohio.gov/"
     },
     {
+      "id": "lsc",
+      "name": "Ohio Legislative Service Commission",
+      "level": "state",
+      "url": "https://www.lsc.ohio.gov/"
+    },
+    {
       "id": "aud",
       "name": "County auditors and GIS offices",
       "level": "county"
@@ -551,6 +557,15 @@
         "jurisdictions",
         "townships",
         "counties"
+      ]
+    },
+    {
+      "id": "lsc-status-report-of-legislation",
+      "publisher": "lsc",
+      "name": "Status Report of Legislation: every bill's dates, sponsors and subjects, by General Assembly",
+      "arrives": "Public status pages and a spreadsheet, fetched by a script",
+      "usedBy": [
+        "legislation"
       ]
     },
     {
@@ -1622,6 +1637,11 @@
       "id": "vehicleregistrations",
       "label": "Ohio Vehicle Registrations",
       "url": "https://mikecostarella.github.io/OhioVehicleRegistrations/"
+    },
+    {
+      "id": "legislation",
+      "label": "Ohio Legislation",
+      "url": "https://mikecostarella.github.io/OhioLegislation/"
     },
     {
       "id": "schools",
